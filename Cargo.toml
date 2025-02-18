@@ -1,0 +1,21 @@
+[package]
+name = "term_particles"
+version = "0.1.0"
+edition = "2021"
+authors = [ "Adam <adamazing@gmail.com>"]
+description = "A library to help you create particle effects in your terminal"
+license = "GPL-3.0"
+readme = "README.md"
+repository = "https://github.com/adamazing/term_particles"
+
+[badges]
+maintenance = { status = "actively-developed" }
+github = { repository = "adamazing/term_particles", branch = "main" }
+
+[dependencies]
+rand = "0.9.0"
+term_size = "0.3.2"
+
+[[example]]
+name = "simple"
+path = "examples/simple/main.rs"
