@@ -7,7 +7,7 @@ pub struct Particle {
     age: time::Duration,
     lifetime: time::Duration,
     char: char,
-    update_function: Option<fn(Point, Velocity, time::Duration) -> Point>,
+    update_function: Option<fn(&mut Particle, time::Duration) -> Point>,
 }
 
 impl Particle {
@@ -18,8 +18,12 @@ impl Particle {
             age: time::Duration::from_secs(0),
             lifetime: time::Duration::from_secs(lifetime as u64),
             char,
-            update_function: None
+            update_function: None,
         }
+    }
+
+    pub fn set_update_function(&mut self, f: fn(&mut Particle, time::Duration) -> Point) {
+        self.update_function = Some(f);
     }
 
     pub fn position(&self) -> Point {
@@ -37,13 +41,17 @@ impl Particle {
     pub fn update(&mut self, tick: time::Duration) {
         match self.update_function {
             Some(f) => {
-                self.position = f(self.position, self.velocity, self.age);
+                self.position = f(self, tick);
             },
             None => {
-                self.position = self.position.add_velocity(self.velocity);
+                self.position = self.default_update_function(self.position, self.velocity, self.age);
             }
         }
         self.age += tick;
+    }
+
+    pub fn default_update_function(&self, position: Point, velocity: Velocity, _age: time::Duration) -> Point {
+        position.add_velocity(velocity)
     }
 
     pub fn render(&self) {

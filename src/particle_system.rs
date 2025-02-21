@@ -1,6 +1,6 @@
 use std::{io::{self, Write}, time};
 use rand::Rng;
-use crate::utils::*;
+use crate::{term, utils::*};
 use crate::particle::*;
 
 pub struct ParticleSystem {
@@ -65,12 +65,7 @@ impl ParticleSystem {
             },
             None => {
                 while self.particles.len() <= self.max_particles {
-                    let mut rng = rand::rng();
-                    let x = rng.random_range(-3_i32..3_i32);
-                    let y = rng.random_range(-3_i32..0_i32);
-                    let lifetime = rng.random_range(3..10);
-                    let velocity = Velocity::new(x as isize, y as isize);
-                    self.particles.push(Particle::new(self.origin.into(), velocity.into(), lifetime, '.'));
+                    self.particles.push(self.default_emitter());
                 }
             }
         }
@@ -96,9 +91,13 @@ impl ParticleSystem {
         self.age += tick;
     }
 
-    #[allow(dead_code)]
-    fn spawn(&mut self, velocity: (isize, isize), lifetime: usize) {
-        self.particles.push( Particle::new(self.origin.into(),velocity, lifetime, '.'));
+    fn default_emitter(&self) -> Particle {
+        let mut rng = rand::rng();
+        let x = rng.random_range(-3_i32..3_i32);
+        let y = rng.random_range(-3_i32..0_i32);
+        let lifetime = rng.random_range(3..10);
+        let velocity = Velocity::new(x as isize, y as isize);
+        Particle::new(self.origin.into(), velocity.into(), lifetime, '.')
     }
 
     pub fn render(&self) {
@@ -106,5 +105,26 @@ impl ParticleSystem {
             particle.render();
         }
         io::stdout().flush().unwrap();
+    }
+
+    pub fn run(&mut self) {
+        term::clear_screen();
+        let mut now = time::Instant::now();
+        loop {
+            if now.elapsed() >= self.tick_interval {
+                term::clear_screen();
+                self.emit();
+                self.render();
+                self.update(now.elapsed());
+                if self.age > self.lifetime {
+                    break;
+                }
+                now = time::Instant::now();
+            }
+        }
+
+        term::move_cursor(0, self.screen_dimensions.1);
+        println!();
+        term::unhide_cursor();
     }
 }
