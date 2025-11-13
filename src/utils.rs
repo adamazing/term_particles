@@ -1,15 +1,9 @@
 use std::ops::Add;
 
-#[derive(Clone,Copy)]
+#[derive(Clone,Copy, Default)]
 pub struct Point {
     pub x: usize,
     pub y: usize,
-}
-
-impl Default for Point {
-    fn default() -> Self {
-        Point { x: 0, y: 0 }
-    }
 }
 
 impl Add for Point {
@@ -43,34 +37,28 @@ impl From<(usize, usize)> for Point {
     }
 }
 
+impl From<Velocity> for (isize, isize) {
+    fn from(val: Velocity) -> Self {
+        (val.x, val.y)
+    }
+}
+
+impl From<Point> for (usize, usize) {
+    fn from(val: Point) -> Self {
+        (val.x, val.y)
+    }
+}
+
 impl From<(isize, isize)> for Velocity {
     fn from((x, y): (isize, isize)) -> Self {
         Velocity { x, y }
     }
 }
 
-impl Into<(usize, usize)> for Point {
-    fn into(self) -> (usize, usize) {
-        (self.x, self.y)
-    }
-}
-
-impl Into<(isize, isize)> for Velocity {
-    fn into(self) -> (isize, isize) {
-        (self.x, self.y)
-    }
-}
-
-#[derive(Clone,Copy)]
+#[derive(Clone,Copy,Default)]
 pub struct Velocity {
-    x: isize,
-    y: isize,
-}
-
-impl Default for Velocity {
-    fn default() -> Self {
-        Velocity { x: 0, y: 0 }
-    }
+    pub x: isize,
+    pub y: isize,
 }
 
 impl Velocity {

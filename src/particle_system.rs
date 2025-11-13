@@ -12,8 +12,7 @@ pub struct ParticleSystem {
     screen_dimensions: (usize, usize),
     max_particles: usize,
     emission_function: Option<fn(&ParticleSystem) -> Particle>,
-    #[allow(dead_code)]
-    update_function: Option<fn(Point, Velocity, time::Duration) -> Point>,
+    update_function: Option<fn(&mut Particle, time::Duration)>,
 }
 
 impl ParticleSystem {
@@ -23,7 +22,7 @@ impl ParticleSystem {
             screen_dimensions: (usize, usize),
             max_particles: usize,
             emission_function: Option<fn(&ParticleSystem) -> Particle>,
-            update_function: Option<fn(Point, Velocity, time::Duration) -> Point>,
+            update_function: Option<fn(&mut Particle, time::Duration)>,
 
 
     ) -> ParticleSystem {
@@ -74,7 +73,6 @@ impl ParticleSystem {
     pub fn update_emitter_position(&mut self, new_position: Point) {
         self.origin = new_position;
     }
-
 
     pub fn update(&mut self, tick: time::Duration) {
         for particle in self.particles.iter_mut() {

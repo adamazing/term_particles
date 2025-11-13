@@ -2,12 +2,12 @@ use std::time;
 use crate::{term, utils::*};
 
 pub struct Particle {
-    position: Point,
-    velocity: Velocity,
-    age: time::Duration,
-    lifetime: time::Duration,
-    char: char,
-    update_function: Option<fn(&mut Particle, time::Duration) -> Point>,
+    pub position: Point,
+    pub velocity: Velocity,
+    pub age: time::Duration,
+    pub lifetime: time::Duration,
+    pub char: char,
+    pub update_function: Option<fn(&mut Particle, time::Duration)>,
 }
 
 impl Particle {
@@ -22,7 +22,7 @@ impl Particle {
         }
     }
 
-    pub fn set_update_function(&mut self, f: fn(&mut Particle, time::Duration) -> Point) {
+    pub fn set_update_function(&mut self, f: fn(&mut Particle, time::Duration)) {
         self.update_function = Some(f);
     }
 
@@ -41,17 +41,17 @@ impl Particle {
     pub fn update(&mut self, tick: time::Duration) {
         match self.update_function {
             Some(f) => {
-                self.position = f(self, tick);
+                f(self, tick);
             },
             None => {
-                self.position = self.default_update_function(self.position, self.velocity, self.age);
+                self.default_update_function(tick);
             }
         }
         self.age += tick;
     }
 
-    pub fn default_update_function(&self, position: Point, velocity: Velocity, _age: time::Duration) -> Point {
-        position.add_velocity(velocity)
+    pub fn default_update_function(&mut self, _age: time::Duration) {
+        self.position.add_velocity(self.velocity);
     }
 
     pub fn render(&self) {
